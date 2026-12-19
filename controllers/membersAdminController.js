@@ -144,32 +144,48 @@ export async function updateMemberByAdmin(req, res) {
 
   if (body.membership) {
     const nextMembership = { ...(existing.membership || {}), ...body.membership };
-    if (body.membership.packageId && body.membership.packageId !== existing.membership?.packageId) {
-      const pkg = await PricingModel.findById(body.membership.packageId);
-      if (pkg) {
-        nextMembership.packageName = pkg.name;
-        nextMembership.category = pkg.category;
-        nextMembership.amountPaid = pkg.amountInr || nextMembership.amountPaid || 0;
+    let resolvedPkg = null;
+
+    if (body.membership.packageId) {
+      resolvedPkg = await PricingModel.findById(body.membership.packageId);
+      if (resolvedPkg && body.membership.packageId !== existing.membership?.packageId) {
+        nextMembership.packageName = resolvedPkg.name;
+        nextMembership.category = resolvedPkg.category;
+        nextMembership.amountPaid = resolvedPkg.amountInr || nextMembership.amountPaid || 0;
         if (!body.membership.durationDays) {
-          nextMembership.durationDays = pkg.durationDays || 30;
+          nextMembership.durationDays = resolvedPkg.durationDays || 30;
         }
       }
     }
 
-    if (body.membership.extendDays) {
-      const addMs = Number(body.membership.extendDays) * 24 * 60 * 60 * 1000;
+    if (body.membership.extendDays && Number(body.membership.extendDays) > 0) {
+      const extendBy = Number(body.membership.extendDays);
+      const addMs = extendBy * 24 * 60 * 60 * 1000;
       const base =
         nextMembership.endDate && new Date(nextMembership.endDate).getTime() > Date.now()
           ? new Date(nextMembership.endDate)
           : new Date();
       nextMembership.endDate = new Date(base.getTime() + addMs).toISOString();
       if (!nextMembership.startDate) nextMembership.startDate = new Date().toISOString();
-      nextMembership.durationDays =
-        (Number(nextMembership.durationDays) || 0) + Number(body.membership.extendDays);
+      nextMembership.durationDays = (Number(nextMembership.durationDays) || 0) + extendBy;
       nextMembership.status = 'active';
       delete nextMembership.extendDays;
+    } else if (
+      nextMembership.status === 'active' &&
+      (!nextMembership.endDate ||
+        new Date(nextMembership.endDate).getTime() <= Date.now() ||
+        (body.membership.packageId && body.membership.packageId !== existing.membership?.packageId))
+    ) {
+      const pkgDays = Number(nextMembership.durationDays) || Number(resolvedPkg?.durationDays) || 30;
+      const start = new Date();
+      nextMembership.startDate = start.toISOString();
+      nextMembership.endDate = new Date(
+        start.getTime() + pkgDays * 24 * 60 * 60 * 1000
+      ).toISOString();
+      nextMembership.durationDays = pkgDays;
     }
 
+    delete nextMembership.extendDays;
     updates.membership = nextMembership;
   }
 

@@ -13,3 +13,5 @@ export const DietPlanModel = createCollectionModel('dietPlans', 'dp');
 export const PaymentModel = createCollectionModel('payments', 'pay');
 export const ProgressLogModel = createCollectionModel('progressLogs', 'plog');
 export const WorkoutLogModel = createCollectionModel('workoutLogs', 'wlog');
+export const UserModel = createCollectionModel('users', 'usr');
+export const BatchModel = createCollectionModel('batches', 'batch');

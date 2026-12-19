@@ -15,6 +15,8 @@ import adminMembersRoutes from './routes/adminMembersRoutes.js';
 import workoutPlansRoutes from './routes/workoutPlansRoutes.js';
 import dietPlansRoutes from './routes/dietPlansRoutes.js';
 import paymentsRoutes from './routes/paymentsRoutes.js';
+import usersRoutes from './routes/usersRoutes.js';
+import batchesRoutes from './routes/batchesRoutes.js';
 
 dotenv.config();
 
@@ -67,6 +69,8 @@ app.use('/api/admin/members', adminMembersRoutes);
 app.use('/api/workout-plans', workoutPlansRoutes);
 app.use('/api/diet-plans', dietPlansRoutes);
 app.use('/api/payments', paymentsRoutes);
+app.use('/api/users', usersRoutes);
+app.use('/api/batches', batchesRoutes);
 
 app.use('/api/*', (req, res) => {
   res.status(404).json({

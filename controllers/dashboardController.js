@@ -9,6 +9,8 @@ import {
   WorkoutPlanModel,
   DietPlanModel,
   PaymentModel,
+  UserModel,
+  BatchModel,
 } from '../models/index.js';
 
 export async function getDashboardStats(req, res) {
@@ -23,6 +25,8 @@ export async function getDashboardStats(req, res) {
     workoutPlans,
     dietPlans,
     payments,
+    users,
+    batches,
   ] = await Promise.all([
     ProgramModel.findAll(),
     PricingModel.findAll(),
@@ -34,6 +38,8 @@ export async function getDashboardStats(req, res) {
     WorkoutPlanModel.findAll(),
     DietPlanModel.findAll(),
     PaymentModel.findAll(),
+    UserModel.findAll(),
+    BatchModel.findAll(),
   ]);
 
   const publishedReviews = reviews.filter((r) => r.status !== 'hidden');
@@ -86,6 +92,9 @@ export async function getDashboardStats(req, res) {
         payments: payments.length,
         paidPayments: paidPayments.length,
         totalRevenue,
+        users: users.length,
+        enabledUsers: users.filter((u) => u.isEnabled !== false).length,
+        batches: batches.length,
       },
       breakdowns: {
         programCategories,

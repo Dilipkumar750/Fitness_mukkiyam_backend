@@ -6,11 +6,11 @@ import {
   updateMemberByAdmin,
   deleteMemberByAdmin,
 } from '../controllers/membersAdminController.js';
-import { requireAdmin } from '../middleware/authMiddleware.js';
+import { requireAdmin, requireSection } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.use(requireAdmin);
+router.use(requireAdmin, requireSection('members'));
 router.get('/', listAllMembers);
 router.get('/:id', getMemberDetail);
 router.post('/', createMemberByAdmin);

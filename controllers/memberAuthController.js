@@ -33,6 +33,21 @@ export function sanitizeMember(member) {
   const copy = { ...member };
   delete copy.passwordHash;
   copy.membership = computeMembershipState(copy.membership);
+  if (!Array.isArray(copy.purchasedPackages)) {
+    copy.purchasedPackages = copy.membership?.packageId
+      ? [
+          {
+            packageId: copy.membership.packageId,
+            packageName: copy.membership.packageName,
+            category: copy.membership.category || 'workout',
+            amountPaid: copy.membership.amountPaid || 0,
+            durationDays: copy.membership.durationDays || 30,
+            purchasedAt: copy.membership.startDate || copy.createdAt,
+            expiresAt: copy.membership.endDate,
+          },
+        ]
+      : [];
+  }
   return copy;
 }
 
@@ -180,6 +195,7 @@ export async function updateMyProfile(req, res) {
     'gender',
     'fitnessGoal',
     'medicalNotes',
+    'preferredBatchId',
   ];
   for (const field of editableFields) {
     if (body[field] !== undefined) updates[field] = String(body[field]).trim();
@@ -271,4 +287,22 @@ export async function addMyWorkoutLog(req, res) {
   );
 
   return res.status(201).json({ success: true, data: created });
+}
+
+export async function deleteMyProgressLog(req, res) {
+  const existing = await ProgressLogModel.findById(req.params.id);
+  if (!existing || existing.memberId !== req.member.id) {
+    return res.status(404).json({ success: false, message: 'Progress log not found.' });
+  }
+  await ProgressLogModel.deleteById(existing.id);
+  return res.json({ success: true, message: 'Progress log removed.' });
+}
+
+export async function deleteMyWorkoutLog(req, res) {
+  const existing = await WorkoutLogModel.findById(req.params.id);
+  if (!existing || existing.memberId !== req.member.id) {
+    return res.status(404).json({ success: false, message: 'Workout log not found.' });
+  }
+  await WorkoutLogModel.deleteById(existing.id);
+  return res.json({ success: true, message: 'Workout log removed.' });
 }

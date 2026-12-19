@@ -1,5 +1,11 @@
 import crypto from 'crypto';
-import { MemberModel, PaymentModel, PricingModel } from '../models/index.js';
+import {
+  DietPlanModel,
+  MemberModel,
+  PaymentModel,
+  PricingModel,
+  WorkoutPlanModel,
+} from '../models/index.js';
 import { inferDurationDays, parseInrPrice } from '../utils/security.js';
 import { sanitizeMember } from './memberAuthController.js';
 
@@ -174,8 +180,12 @@ export async function verifyAndActivatePayment(req, res) {
   });
 
   // Automatically activate or renew fixed-duration membership
-  const member = await MemberModel.findById(req.member.id);
-  const pkg = await PricingModel.findById(paymentRecord.packageId);
+  const [member, pkg, allWorkouts, allDiets] = await Promise.all([
+    MemberModel.findById(req.member.id),
+    PricingModel.findById(paymentRecord.packageId),
+    WorkoutPlanModel.findAll(),
+    DietPlanModel.findAll(),
+  ]);
   const durationDays = Number(paymentRecord.durationDays) || Number(pkg?.durationDays) || 30;
 
   const now = new Date();
@@ -187,6 +197,41 @@ export async function verifyAndActivatePayment(req, res) {
   const startDate = isRenewalExtension ? member.membership.startDate : now.toISOString();
   const baseDate = isRenewalExtension ? currentEnd : now;
   const endDate = new Date(baseDate.getTime() + durationDays * 24 * 60 * 60 * 1000).toISOString();
+
+  // Auto-assign starter workout & diet plans if member doesn't have any assigned yet
+  let nextWorkoutIds = Array.isArray(member?.assignedWorkoutPlanIds)
+    ? [...member.assignedWorkoutPlanIds]
+    : [];
+  if (nextWorkoutIds.length === 0 && allWorkouts.length > 0) {
+    nextWorkoutIds = [allWorkouts[0].id];
+  }
+
+  let nextDietIds = Array.isArray(member?.assignedDietPlanIds)
+    ? [...member.assignedDietPlanIds]
+    : [];
+  const pkgCategory = (pkg?.category || '').toLowerCase();
+  if (
+    nextDietIds.length === 0 &&
+    allDiets.length > 0 &&
+    (pkgCategory === 'transformation' || pkgCategory === 'family')
+  ) {
+    nextDietIds = [allDiets[0].id];
+  }
+
+  const existingPackages = Array.isArray(member?.purchasedPackages)
+    ? [...member.purchasedPackages]
+    : [];
+  existingPackages.unshift({
+    packageId: paymentRecord.packageId,
+    packageName: paymentRecord.packageName,
+    category: pkg?.category || 'workout',
+    amountPaid: paymentRecord.amount,
+    durationDays,
+    purchasedAt: paidAt,
+    expiresAt: endDate,
+    paymentId: razorpay_payment_id,
+    orderId: razorpay_order_id,
+  });
 
   const updatedMember = await MemberModel.updateById(req.member.id, {
     membership: {
@@ -201,6 +246,9 @@ export async function verifyAndActivatePayment(req, res) {
         ? (Number(member.membership?.durationDays) || 0) + durationDays
         : durationDays,
     },
+    assignedWorkoutPlanIds: nextWorkoutIds,
+    assignedDietPlanIds: nextDietIds,
+    purchasedPackages: existingPackages,
   });
 
   return res.json({
@@ -288,4 +336,12 @@ export async function listAllPaymentsAdmin(req, res) {
       },
     },
   });
+}
+
+export async function deletePaymentAdmin(req, res) {
+  const removed = await PaymentModel.deleteById(req.params.id);
+  if (!removed) {
+    return res.status(404).json({ success: false, message: 'Payment record not found.' });
+  }
+  return res.json({ success: true, message: 'Payment record deleted.' });
 }

@@ -37,4 +37,6 @@ export const MongoModels = {
   workoutLogs:
     mongoose.models.WorkoutLog ||
     mongoose.model('WorkoutLog', createFlexibleSchema('workout_logs')),
+  users: mongoose.models.StaffUser || mongoose.model('StaffUser', createFlexibleSchema('users')),
+  batches: mongoose.models.LiveBatch || mongoose.model('LiveBatch', createFlexibleSchema('batches')),
 };

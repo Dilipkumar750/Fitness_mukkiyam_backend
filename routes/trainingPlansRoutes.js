@@ -5,13 +5,13 @@ import {
   updateTrainingPlan,
   deleteTrainingPlan,
 } from '../controllers/trainingPlansController.js';
-import { requireAdmin } from '../middleware/authMiddleware.js';
+import { requireAdmin, requireSection } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
 router.get('/', listTrainingPlans);
-router.post('/', requireAdmin, createTrainingPlan);
-router.put('/:id', requireAdmin, updateTrainingPlan);
-router.delete('/:id', requireAdmin, deleteTrainingPlan);
+router.post('/', requireAdmin, requireSection('training-plans'), createTrainingPlan);
+router.put('/:id', requireAdmin, requireSection('training-plans'), updateTrainingPlan);
+router.delete('/:id', requireAdmin, requireSection('training-plans'), deleteTrainingPlan);
 
 export default router;

@@ -5,13 +5,13 @@ import {
   updatePricing,
   deletePricing,
 } from '../controllers/pricingController.js';
-import { requireAdmin } from '../middleware/authMiddleware.js';
+import { requireAdmin, requireSection } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
 router.get('/', listPricing);
-router.post('/', requireAdmin, createPricing);
-router.put('/:id', requireAdmin, updatePricing);
-router.delete('/:id', requireAdmin, deletePricing);
+router.post('/', requireAdmin, requireSection('pricing'), createPricing);
+router.put('/:id', requireAdmin, requireSection('pricing'), updatePricing);
+router.delete('/:id', requireAdmin, requireSection('pricing'), deletePricing);
 
 export default router;
