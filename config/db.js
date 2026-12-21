@@ -116,3 +116,4 @@ export function writeDB(nextData) {
   fs.renameSync(tempPath, dbPath);
   return dbCache;
 }
+
