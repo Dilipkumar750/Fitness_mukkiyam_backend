@@ -46,6 +46,27 @@ app.use(
 
 app.use(express.json({ limit: '2mb' }));
 
+// Ensure database connection/seed is ready on every cold/serverless invocation
+app.use(async (_req, _res, next) => {
+  try {
+    await initDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    status: 'online',
+    database: isMongoConnected() ? 'mongodb' : 'json',
+    service: 'Fitness Mukkiyam API',
+    health: '/api/health',
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
@@ -106,4 +127,8 @@ async function startServer() {
   });
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export default app;
