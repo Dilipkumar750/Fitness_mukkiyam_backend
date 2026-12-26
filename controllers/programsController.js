@@ -16,16 +16,18 @@ const normalizeFeatures = (features) => {
 
 export async function listPrograms(req, res) {
   const { category, includeInactive } = req.query;
-  const items = await ProgramModel.findAll((item) => {
-    if (includeInactive !== 'true' && item.isActive === false) return false;
-    if (category && category !== 'all' && item.category !== category) return false;
-    return true;
-  });
+  const items = (
+    await ProgramModel.findAll((item) => {
+      if (includeInactive !== 'true' && item.isActive === false) return false;
+      if (category && category !== 'all' && item.category !== category) return false;
+      return true;
+    })
+  ).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
   return res.json({ success: true, data: items });
 }
 
 export async function createProgram(req, res) {
-  const { title, headline, desc, category, intensity, duration, image, features, isActive } =
+  const { title, headline, desc, category, intensity, duration, image, features, isActive, order } =
     req.body || {};
 
   if (!title?.trim() || !headline?.trim() || !desc?.trim()) {
@@ -38,6 +40,7 @@ export async function createProgram(req, res) {
   const baseId = slugify(title) || `prog-${Date.now()}`;
   const existing = await ProgramModel.findById(baseId);
   const id = existing ? `${baseId}-${Date.now().toString().slice(-4)}` : baseId;
+  const allPrograms = await ProgramModel.findAll();
 
   const created = await ProgramModel.create({
     id,
@@ -50,6 +53,7 @@ export async function createProgram(req, res) {
     image: (image || '/src/assets/images/program_hiit_strength_1796481094490.jpg').trim(),
     features: normalizeFeatures(features),
     isActive: isActive !== false,
+    order: Number(order) || allPrograms.length + 1,
   });
 
   return res.status(201).json({ success: true, data: created });
@@ -69,6 +73,7 @@ export async function updateProgram(req, res) {
   if (body.image !== undefined) updates.image = String(body.image).trim();
   if (body.features !== undefined) updates.features = normalizeFeatures(body.features);
   if (body.isActive !== undefined) updates.isActive = Boolean(body.isActive);
+  if (body.order !== undefined) updates.order = Number(body.order) || 1;
 
   const updated = await ProgramModel.updateById(id, updates);
   if (!updated) {
