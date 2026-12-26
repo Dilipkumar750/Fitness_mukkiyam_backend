@@ -72,6 +72,11 @@ app.get('/api/health', (req, res) => {
     success: true,
     status: 'online',
     database: isMongoConnected() ? 'mongodb' : 'json',
+    mongoConfigured: Boolean(process.env.MONGODB_URI || process.env.MONGO_URI),
+    razorpayConfigured: Boolean(
+      (process.env.RAZORPAY_KEY_ID || '').trim() &&
+        (process.env.RAZORPAY_KEY_SECRET || '').trim()
+    ),
     service: 'Fitness Mukkiyam API',
     timestamp: new Date().toISOString(),
   });
