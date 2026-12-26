@@ -284,7 +284,7 @@ export async function verifyAndActivatePayment(req, res) {
     if (
       nextDietIds.length === 0 &&
       allDiets.length > 0 &&
-      (pkgCategory === 'transformation' || pkgCategory === 'family')
+      ['transformation', 'family', 'personal'].includes(pkgCategory)
     ) {
       nextDietIds = [allDiets[0].id];
     }
