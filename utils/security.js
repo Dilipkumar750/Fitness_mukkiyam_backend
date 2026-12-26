@@ -23,7 +23,9 @@ export function parseInrPrice(priceStr = '') {
 export function inferDurationDays(durationStr = '') {
   const lower = String(durationStr).toLowerCase();
   if (lower.includes('15 month') || lower.includes('1 year + 3')) return 450;
+  if (lower.includes('12 month') || lower.includes('1 year')) return 365;
   if (lower.includes('6+2') || lower.includes('8 month')) return 240;
+  if (lower.includes('6 month')) return 180;
   if (lower.includes('3+1') || lower.includes('4 month')) return 120;
   if (lower.includes('90 day') || lower.includes('3 month')) return 90;
   if (lower.includes('1 month')) return 30;
