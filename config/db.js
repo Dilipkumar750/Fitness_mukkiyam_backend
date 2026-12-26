@@ -104,6 +104,22 @@ async function seedMongoCollectionsIfEmpty() {
   mongoSeeded = true;
 }
 
+async function mergeFallbackRecordsToMongo() {
+  if (!dbCache) return;
+  const runtimeKeys = ['members', 'payments', 'inquiries', 'users', 'progressLogs', 'workoutLogs'];
+  for (const key of runtimeKeys) {
+    const Model = MongoModels[key];
+    const items = dbCache[key];
+    if (!Model || !Array.isArray(items) || items.length === 0) continue;
+    for (const item of items) {
+      if (!item?.id) continue;
+      await Model.updateOne({ id: item.id }, { $setOnInsert: item }, { upsert: true }).catch(
+        () => {}
+      );
+    }
+  }
+}
+
 export async function initDB() {
   if (isMongoConnected()) {
     return { mode: 'mongodb' };
@@ -128,6 +144,7 @@ export async function initDB() {
         lastMongoFailureAt = 0;
         console.log(`[MongoDB] Connected to ${mongoose.connection.name}`);
         await seedMongoCollectionsIfEmpty();
+        await mergeFallbackRecordsToMongo();
         return { mode: 'mongodb' };
       } catch (err) {
         mongoConnected = false;

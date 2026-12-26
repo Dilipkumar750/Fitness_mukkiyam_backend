@@ -116,14 +116,31 @@ export async function registerMember(req, res) {
 }
 
 export async function loginMember(req, res) {
-  const { email = '', password = '' } = req.body || {};
-  const normalizedEmail = email.trim().toLowerCase();
+  const { email = '', identifier = '', password = '' } = req.body || {};
+  const rawLogin = String(email || identifier || '').trim();
+  const normalizedEmail = rawLogin.toLowerCase();
+  const loginDigits = rawLogin.replace(/\D/g, '');
 
-  const member = await MemberModel.findOne(
-    (m) => (m.email || '').toLowerCase() === normalizedEmail
-  );
+  if (!rawLogin || !password) {
+    return res.status(400).json({
+      success: false,
+      message: 'Email (or phone number) and password are required.',
+    });
+  }
 
-  if (!member || !verifyPassword(password, member.passwordHash)) {
+  const member = await MemberModel.findOne((m) => {
+    const memberEmail = (m.email || '').trim().toLowerCase();
+    if (memberEmail && memberEmail === normalizedEmail) return true;
+    if (loginDigits.length >= 10) {
+      const memberDigits = String(m.phone || '').replace(/\D/g, '');
+      if (memberDigits && (memberDigits === loginDigits || memberDigits.endsWith(loginDigits))) {
+        return true;
+      }
+    }
+    return false;
+  });
+
+  if (!member || !verifyPassword(String(password), member.passwordHash)) {
     return res.status(401).json({
       success: false,
       message: 'Invalid email or password.',

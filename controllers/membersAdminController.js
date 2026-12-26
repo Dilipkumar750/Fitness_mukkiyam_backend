@@ -93,8 +93,9 @@ export async function createMemberByAdmin(req, res) {
     }
   }
 
-  const rawPassword = String(body.password || '').trim();
-  const passwordToHash = rawPassword.length >= 6 ? rawPassword : crypto.randomBytes(12).toString('hex');
+  const rawPassword = body.password !== undefined ? String(body.password) : '';
+  const passwordToHash =
+    rawPassword.length >= 6 ? rawPassword : crypto.randomBytes(12).toString('hex');
 
   const created = await MemberModel.create(
     {
@@ -144,6 +145,9 @@ export async function updateMemberByAdmin(req, res) {
   }
   if (Array.isArray(body.assignedDietPlanIds)) {
     updates.assignedDietPlanIds = body.assignedDietPlanIds;
+  }
+  if (body.password && String(body.password).length >= 6) {
+    updates.passwordHash = hashPassword(String(body.password));
   }
 
   if (body.membership) {
