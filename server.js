@@ -56,30 +56,30 @@ app.use(async (_req, _res, next) => {
   }
 });
 
+const buildStatusPayload = () => ({
+  success: true,
+  status: 'online',
+  database: isMongoConnected() ? 'mongodb' : 'json',
+  mongoConfigured: Boolean(process.env.MONGODB_URI || process.env.MONGO_URI),
+  razorpayConfigured: Boolean(
+    (process.env.RAZORPAY_KEY_ID || '').trim() &&
+      (process.env.RAZORPAY_KEY_SECRET || '').trim()
+  ),
+  service: 'Fitness Mukkiyam API',
+  health: '/api/health',
+  timestamp: new Date().toISOString(),
+});
+
 app.get('/', (req, res) => {
-  res.json({
-    success: true,
-    status: 'online',
-    database: isMongoConnected() ? 'mongodb' : 'json',
-    service: 'Fitness Mukkiyam API',
-    health: '/api/health',
-    timestamp: new Date().toISOString(),
-  });
+  res.json(buildStatusPayload());
+});
+
+app.get('/api', (req, res) => {
+  res.json(buildStatusPayload());
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({
-    success: true,
-    status: 'online',
-    database: isMongoConnected() ? 'mongodb' : 'json',
-    mongoConfigured: Boolean(process.env.MONGODB_URI || process.env.MONGO_URI),
-    razorpayConfigured: Boolean(
-      (process.env.RAZORPAY_KEY_ID || '').trim() &&
-        (process.env.RAZORPAY_KEY_SECRET || '').trim()
-    ),
-    service: 'Fitness Mukkiyam API',
-    timestamp: new Date().toISOString(),
-  });
+  res.json(buildStatusPayload());
 });
 
 app.use('/api/auth', authRoutes);
