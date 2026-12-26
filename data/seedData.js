@@ -764,28 +764,7 @@ export const SEED_DATA = {
     },
   ],
 
-  inquiries: [
-    {
-      id: 'inq-1',
-      name: 'Priya Sundar',
-      phone: '+91 98401 11223',
-      email: 'priya.sundar@example.com',
-      program: 'Weight Loss & HIIT',
-      message: 'Looking for 7:00 AM beginner batch trial.',
-      status: 'new',
-      createdAt: '2026-12-04T09:15:00.000Z',
-    },
-    {
-      id: 'inq-2',
-      name: 'Arvind Krishnan',
-      phone: '+91 98840 55442',
-      email: 'arvind.k@example.com',
-      program: '90-Day Transformation',
-      message: 'Interested in home-food diet plan with 6:00 PM workout.',
-      status: 'contacted',
-      createdAt: '2026-12-03T14:30:00.000Z',
-    },
-  ],
+  inquiries: [],
 
   ...SOW_SEED_DATA,
 };

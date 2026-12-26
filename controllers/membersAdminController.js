@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import {
   MemberModel,
   PricingModel,
@@ -92,12 +93,15 @@ export async function createMemberByAdmin(req, res) {
     }
   }
 
+  const rawPassword = String(body.password || '').trim();
+  const passwordToHash = rawPassword.length >= 6 ? rawPassword : crypto.randomBytes(12).toString('hex');
+
   const created = await MemberModel.create(
     {
       name: body.name.trim(),
       email: normalizedEmail,
       phone: body.phone.trim(),
-      passwordHash: hashPassword(body.password || 'Member@123'),
+      passwordHash: hashPassword(passwordToHash),
       city: (body.city || '').trim(),
       fitnessGoal: (body.fitnessGoal || 'Fat Loss & Conditioning').trim(),
       assignedTrainer: (body.assignedTrainer || 'Coach Ananya Sharma').trim(),
