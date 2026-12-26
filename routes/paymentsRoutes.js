@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  getPaymentGatewayConfig,
   createPaymentOrder,
   verifyAndActivatePayment,
   recordPaymentFailure,
@@ -11,6 +12,7 @@ import { requireAdmin, requireMember, requireSection } from '../middleware/authM
 
 const router = Router();
 
+router.get('/config', getPaymentGatewayConfig);
 router.post('/create-order', requireMember, createPaymentOrder);
 router.post('/verify', requireMember, verifyAndActivatePayment);
 router.post('/fail', requireMember, recordPaymentFailure);
